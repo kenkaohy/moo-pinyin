@@ -1,0 +1,39 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "User Progress",
+      "description": "Stores user learning progress, exported characters, and app settings.",
+      "type": "object",
+      "properties": {
+        "practiceList": {
+          "type": "array",
+          "description": "List of character IDs added to practice list."
+        },
+        "exportedIds": {
+          "type": "array",
+          "description": "List of character IDs that have been exported to a worksheet."
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "notation": {
+              "type": "string",
+              "enum": ["pinyin", "zhuyin"]
+            },
+            "grade": {
+              "type": ["number", "string"],
+              "description": "Selected grade level (number) or 'all'."
+            }
+          }
+        }
+      },
+      "required": ["practiceList", "exportedIds"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProgress",
+      "description": "Stores progress, bookmarks, and settings for a specific user, keyed by their UID."
+    }
+  }
+}

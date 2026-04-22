@@ -1,0 +1,57 @@
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Manrope:wght@200..800&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Georgia", serif;
+  --font-sans: "Helvetica Neue", Arial, sans-serif;
+  --font-chinese: "Noto Sans TC", serif;
+
+  --color-natural-bg: #FDFBF7;
+  --color-natural-ink: #5E503F;
+  --color-natural-primary: #D4A373;
+  --color-natural-secondary: #C6AC8F;
+  --color-natural-sidebar: #FAEDCD;
+  --color-natural-accent: #A69076;
+  --color-natural-border: #F5E6CA;
+  --color-natural-divider: #EAE0D5;
+  --color-natural-panel: #F9F4EE;
+}
+
+@layer base {
+  body {
+    @apply bg-natural-bg text-natural-ink font-sans antialiased selection:bg-natural-sidebar;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-natural-ink font-sans font-semibold;
+  }
+
+  rt {
+    @apply text-natural-accent font-sans;
+  }
+}
+
+/* Custom layout helpers matching Natural Tones */
+.natural-card {
+  @apply bg-white rounded-2xl p-6 border border-natural-border shadow-[0_4px_12px_rgba(94,80,63,0.05)];
+}
+
+.natural-sidebar-btn {
+  @apply w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all;
+}
+
+.natural-btn-primary {
+  @apply bg-natural-primary text-white rounded-xl font-bold transition-all hover:brightness-105 active:scale-95;
+}
+
+.natural-btn-dark {
+  @apply bg-natural-ink text-natural-bg rounded-xl font-bold transition-all hover:brightness-110 active:scale-95;
+}
+
+.natural-pill {
+  @apply inline-block px-3 py-1 rounded-full bg-natural-divider text-natural-ink text-xs font-medium;
+}
+
+.natural-pill-outline {
+  @apply inline-block px-3 py-1 rounded-full bg-white border border-natural-primary text-natural-ink text-xs font-medium;
+}

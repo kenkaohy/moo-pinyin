@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Functions ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProgress(data) {
+      return data.keys().hasAll(['practiceList', 'exportedIds']) &&
+             data.practiceList is list &&
+             data.practiceList.size() <= 200 &&
+             data.exportedIds is list &&
+             data.exportedIds.size() <= 1000 &&
+             (data.keys().size() == 2 || (data.keys().size() == 3 && data.keys().hasAll(['settings']))) &&
+             (!data.keys().hasAll(['settings']) || (
+               data.settings is map &&
+               (!data.settings.keys().hasAll(['notation']) || (data.settings.notation in ['pinyin', 'zhuyin'])) &&
+               (!data.settings.keys().hasAll(['grade']) || (
+                 (data.settings.grade is number && data.settings.grade >= 1 && data.settings.grade <= 6) ||
+                 (data.settings.grade == 'all')
+               ))
+             ));
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      // 3. Path Variable Hardening
+      allow get: if isOwner(userId) && isValidId(userId);
+      
+      // 8. Secure List Queries
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) && isVerified() && isValidUserProgress(incoming());
+
+      allow update: if isOwner(userId) && isVerified() && isValidUserProgress(incoming()) && (
+        // Action: Update Progress or Settings
+        incoming().diff(existing()).affectedKeys().hasAny(['practiceList', 'exportedIds', 'settings']) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['practiceList', 'exportedIds', 'settings'])
+      );
+
+      allow delete: if isOwner(userId);
+    }
+  }
+}
